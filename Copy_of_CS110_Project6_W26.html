@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS 110 Project 6: Billboard Hot 100 Analysis</title>
+    <style>
+        :root { --navy: #17324d; --blue: #315f83; --cream: #f7f4ee; --line: #d7dde3; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #24313d; background: var(--cream); }
+        main { max-width: 980px; margin: 32px auto; padding: 32px 48px; background: white; box-shadow: 0 3px 18px rgba(0,0,0,.08); }
+        h1, h2, h3 { color: var(--navy); }
+        h1 { border-bottom: 4px solid var(--blue); padding-bottom: 12px; }
+        h2 { margin-top: 36px; border-bottom: 1px solid var(--line); padding-bottom: 7px; }
+        blockquote { margin: 20px 0; padding: 16px 22px; border-left: 5px solid #6c95b5; background: #edf4f8; font-size: 1.1em; }
+        code { font-family: "SFMono-Regular", Consolas, monospace; }
+        pre { overflow-x: auto; padding: 16px; border: 1px solid var(--line); border-radius: 5px; background: #f4f6f8; }
+        ul, ol { padding-left: 28px; }
+        .task { color: #6f4a00; font-weight: bold; }
+        .question { font-size: 1.15em; font-weight: bold; }
+        .callout { margin: 20px 0; padding: 14px 18px; border-radius: 6px; background: #fff7df; border: 1px solid #eed99c; }
+        .code-label { margin: 0 0 -10px; color: #657583; font-size: .88em; }
+        .analysis { padding: 18px; border-left: 5px solid #6c95b5; background: #f2f7fa; }
+        footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: #667784; }
+    </style>
+</head>
+<body>
+<main>
+    <p><strong>NOTE:</strong> Use File &gt; Save a copy in Drive to make a copy before doing anything else.</p>
+    <h1>Project 6: Data Exploration and Visualization</h1>
+
+    <h2>Overview</h2>
+    <p>In this project, you apply data exploration and visualization techniques to a real-world dataset. You will practice using pandas for data analysis and create meaningful visualizations to gain insights from the data.</p>
+
+    <h2>Project Objectives</h2>
+    <ul>
+        <li>Find and select a dataset from a real-world data source</li>
+        <li>Formulate a clear inquiry question based on the dataset</li>
+        <li>Perform exploratory data analysis using pandas</li>
+        <li>Create at least two meaningful data visualizations</li>
+        <li>Analyze findings and answer the inquiry question</li>
+        <li>Reflect on the insights gained through data exploration</li>
+    </ul>
+
+    <h2>Part 1: Dataset Selection and Initial Exploration</h2>
+    <p class="task">TODO Tasks</p>
+
+    <h3>1. Select Your Dataset</h3>
+    <p>This project uses the Billboard Hot 100 Year-End Tracks dataset from 2000–2024. The dataset contains over 100 rows and multiple columns with categorical and numerical data.</p>
+
+    <h3>2. Import Libraries</h3>
+    <p class="code-label">Python code</p>
+    <pre><code>import pandas as pd
+import os
+import kagglehub
+import matplotlib.pyplot as plt
+import seaborn as sns</code></pre>
+
+    <h3>3. Load the Dataset</h3>
+    <p class="code-label">Python code</p>
+    <pre><code>dataset_path = kagglehub.dataset_download(
+    "matthewwilliams333/billboard-hot-100-year-end-tracks-2000-2024"
+)
+
+csv_file_path = os.path.join(dataset_path, "chart_entries.csv")
+df = pd.read_csv(csv_file_path)
+
+display(df.head())</code></pre>
+
+    <h3>4. Data Summary</h3>
+    <p>The following pandas functions are used to explore the data:</p>
+    <p class="code-label">Python code</p>
+    <pre><code>df.info()
+display(df.describe())
+display(df.head())
+print("Dataset Shape:", df.shape)
+print("Dataset Columns:", df.columns.tolist())</code></pre>
+
+    <h3>Missing Values and Duplicate Rows</h3>
+    <pre><code>print("Missing Values Count:")
+print(df.isnull().sum())
+
+print("Duplicate Rows Count:")
+print(df.duplicated().sum())</code></pre>
+
+    <h3>5. Inquiry Question</h3>
+    <blockquote><strong>Which top 10 artists have frequently appeared in the Billboard Hot 100 charts between 2000–2024?</strong></blockquote>
+
+    <h2>Part 2: Data Visualization and Analysis</h2>
+
+    <h3>Top 10 Most Frequent Artists</h3>
+    <p>This bar chart counts artist appearances and displays the ten most frequent artists.</p>
+    <pre><code>artist_counts = df["artist_name"].value_counts()
+top_10_artists = artist_counts.head(10)
+
+plt.figure(figsize=(12, 6))
+sns.barplot(
+    x=top_10_artists.values,
+    y=top_10_artists.index,
+    palette="viridis",
+    hue=top_10_artists.index,
+    legend=False
+)
+
+plt.title("Top 10 Most Frequent Artists on Billboard Year-End Hot 100 (2000-2024)",
+          fontsize=15, fontweight="bold")
+plt.xlabel("Number of Appearances")
+plt.ylabel("Artist Name")
+plt.grid(axis="x", linestyle="--", alpha=0.7)
+plt.tight_layout()
+plt.show()</code></pre>
+
+    <h3>When Were They the “Hottest”?</h3>
+    <p>This heatmap displays each of the top ten artists’ number of year-end hits for each year from 2000–2024.</p>
+    <pre><code>top_10_names = top_10_artists.index.tolist()
+df_top10 = df[df["artist_name"].isin(top_10_names)]
+
+heatmap_data = (
+    df_top10.groupby(["artist_name", "year"])
+    .size()
+    .unstack(fill_value=0)
+)
+
+heatmap_data = heatmap_data.reindex(top_10_names)
+
+plt.figure(figsize=(16, 8))
+sns.heatmap(
+    heatmap_data,
+    cmap="YlGnBu",
+    annot=True,
+    fmt="d",
+    linewidths=0.5,
+    cbar_kws={"label": "Number of Year-End Hits"}
+)
+
+plt.title("Yearly Hit Density for Top 10 Artists (2000-2024)",
+          fontsize=16, fontweight="bold", pad=20)
+plt.xlabel("Year")
+plt.ylabel("Artist Name")
+plt.tight_layout()
+plt.show()</code></pre>
+
+    <h2>Analysis</h2>
+    <div class="analysis">
+        <p>The two research questions were answered with the visual data points. The first visualization identifies the ten artists who appeared most frequently on the Billboard 100 from 2000–2024. The bar graph shows each artist’s name and number of appearances.</p>
+        <p>The heatmap shows the top ten artists and the years when they were most prominent. Darker cells represent more hit songs for that year. Drake appears at the top of the list, with Taylor Swift close behind. Drake’s popularity and relevance continued through the study period. In 2016, he had six hits. The heatmap provides an effective way to compare artist activity across individual years.</p>
+    </div>
+
+    <h2>Submission Requirements</h2>
+    <ul>
+        <li>Download the notebook as <code>CS110_Project6.ipynb</code>.</li>
+        <li>Ensure all TODO tasks are completed.</li>
+        <li>Make sure the code runs without errors.</li>
+        <li>Include clear comments explaining the work.</li>
+        <li>Submit the notebook file.</li>
+    </ul>
+
+    <div class="callout"><strong>Dataset note:</strong> If using a local dataset, submit the dataset with the notebook.</div>
+
+    <footer>CS 110 · Project 6 · Data Exploration and Visualization</footer>
+</main>
+</body>
+</html>
